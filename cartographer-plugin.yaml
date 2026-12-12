@@ -1,0 +1,87 @@
+schema: 2
+name: deadlines
+version: 0.2.0
+display_name: Deadlines
+description: Daily digest of the pages whose review_after date is today or past, sent to Telegram, ntfy.sh, Discord, Slack or Pushover from each cartographer sync. Reads the KBs; writes only its own status page (services/deadlines) when status_kb is set.
+cartographer: ">=0.30.0"
+components:
+  client:
+    sdk:
+      scripts: 1
+    permissions:
+      kb: write
+      net:
+        - api.telegram.org
+        - ntfy.sh
+        - discord.com
+        - hooks.slack.com
+        - api.pushover.net
+      env:
+        - DEADLINES_TELEGRAM_TOKEN
+        - DEADLINES_NTFY_TOKEN
+        - DEADLINES_DISCORD_WEBHOOK
+        - DEADLINES_SLACK_WEBHOOK
+        - DEADLINES_PUSHOVER_TOKEN
+        - DEADLINES_PUSHOVER_USER
+      files:
+        read:
+          - "{home}/.local/state/kb-deadlines/**"
+          - "{home}/.config/kb-deadlines/secrets.env"
+        write:
+          - "{home}/.local/state/kb-deadlines/**"
+  atlas:
+    sdk:
+      views: 1
+settings:
+  kbs:
+    type: string
+    default: ""
+    description: KBs to scan, comma separated (for example personal-kb,team-kb). Required.
+  channels:
+    type: string
+    default: ""
+    description: Channels to notify, comma separated, among telegram, ntfy, discord, slack, pushover. Empty sends nothing (check still prints).
+  telegram_chat_id:
+    type: string
+    default: ""
+    description: Telegram chat id (a user, group or channel id, for example -1001234567890). The bot token is read from DEADLINES_TELEGRAM_TOKEN (environment or ~/.config/kb-deadlines/secrets.env).
+  telegram_topic_id:
+    type: string
+    default: ""
+    description: Optional Telegram forum topic id (message_thread_id) inside the chat.
+  ntfy_topic:
+    type: string
+    default: ""
+    description: ntfy.sh topic name. Pick a hard-to-guess name or protect it and set DEADLINES_NTFY_TOKEN.
+  send_at:
+    type: string
+    default: "09:00"
+    description: Local time HH:MM after which the daily digest is sent once per day. Empty sends on every check run and never from sync.
+  timezone:
+    type: string
+    default: UTC
+    description: IANA time zone for send_at and for what counts as today, for example Europe/Rome.
+  language:
+    type: string
+    default: en
+    description: Language of the messages, en or it.
+  atlas_url:
+    type: string
+    default: ""
+    description: Atlas address (for example https://kb.example.com/ui/); when set, each page gets a link to it.
+  upcoming_days:
+    type: int
+    default: 0
+    description: Also list pages due within this many days after today (0 lists only today and past dates).
+  exclude_statuses:
+    type: string
+    default: ""
+    description: Statuses to skip, comma separated (for example done,archived,superseded). Empty includes every page with a review_after.
+  status_kb:
+    type: string
+    default: ""
+    description: KB where the plugin keeps its status page services/deadlines (settings, masked secrets, last run), shown by the Atlas view "Deadlines settings". Empty writes nothing.
+  run_on_sync:
+    type: bool
+    default: true
+    description: Run the daily check at the end of every cartographer sync (the sync timer drives it). false leaves it to an external scheduler running cartographer deadlines check.

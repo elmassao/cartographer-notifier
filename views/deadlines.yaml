@@ -1,0 +1,21 @@
+title: Deadlines
+description: Open work of this KB ordered by review_after, overdue first; pages without a date come last.
+icon: alert
+scope: kb
+source:
+  route: /api/v1/kbs/{kb}/work
+  query:
+    include: concepts
+    order_by: review_after
+    fields: review_after,waiting_on
+  items: entries
+renderer: table
+columns:
+  - {key: fields.review_after, label: Due, format: date}
+  - {key: fields.review_after, label: When, format: relative}
+  - {key: title, label: Title, format: text}
+  - {key: id, label: Page, format: concept}
+  - {key: status, label: Status, format: text}
+  - {key: fields.waiting_on, label: Waiting on, format: text}
+  - {key: map, label: Map, format: text}
+limit: 100

@@ -1,0 +1,18 @@
+title: Deadlines settings
+description: The deadlines plugin's settings and last run, from its page services/deadlines in this KB (setting status_kb). Secrets show only their last 4 characters.
+icon: key
+scope: kb
+source:
+  route: /api/v1/kbs/{kb}/concept
+  query:
+    id: services/deadlines
+  items: frontmatter
+renderer: keyvalue
+columns:
+  - {key: notify_state, label: State, format: badge}
+  - {key: last_check, label: Last send day, format: date}
+  - {key: last_result, label: Last result, format: text}
+  - {key: destinations, label: Destinations, format: text}
+  - {key: kbs, label: KBs scanned, format: text}
+  - {key: schedule, label: Schedule, format: text}
+  - {key: options, label: Options, format: text}

@@ -1,0 +1,37 @@
+# Runs the check once a day in a cluster. A pod keeps no state, so set send_at to "" (send on every run)
+# and let the CronJob schedule decide the time. The image must hold the cartographer client with the
+# deadlines plugin installed, approved and configured and run_on_sync=false (see docs/how-it-works.md, "Other schedulers").
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cartographer-deadlines
+type: Opaque
+stringData:
+  DEADLINES_TELEGRAM_TOKEN: "123456:replace-me"   # keep only the channels you use
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cartographer-deadlines
+spec:
+  schedule: "0 9 * * *"
+  timeZone: "Europe/Rome"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+          containers:
+            - name: check
+              image: registry.example.com/cartographer-client:latest   # your image
+              args: ["deadlines", "check"]
+              envFrom:
+                - secretRef:
+                    name: cartographer-deadlines
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: false
