@@ -1,6 +1,6 @@
 schema: 2
 name: deadlines
-version: 0.2.0
+version: 0.2.1
 display_name: Deadlines
 description: Daily digest of the pages whose review_after date is today or past, sent to Telegram, ntfy.sh, Discord, Slack or Pushover from each cartographer sync. Reads the KBs; writes only its own status page (services/deadlines) when status_kb is set.
 cartographer: ">=0.30.0"
@@ -80,7 +80,7 @@ settings:
   status_kb:
     type: string
     default: ""
-    description: KB where the plugin keeps its status page services/deadlines (settings, masked secrets, last run), shown by the Atlas view "Deadlines settings". Empty writes nothing.
+    description: KB where the plugin keeps its status page services/deadlines (settings, masked secrets, last run), readable as any page in the Atlas. Empty writes nothing.
   run_on_sync:
     type: bool
     default: true

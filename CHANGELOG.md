@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Removed the Atlas view "Deadlines settings": the status page `services/deadlines` is still written and is read
+  in the Atlas like any other page.
+
 ## 0.2.0
 
 - Runs from the `sync.after` event: Cartographer's sync timer (`cartographer service sync-timer install`) drives the

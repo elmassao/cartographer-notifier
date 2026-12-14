@@ -1,5 +1,5 @@
-# The status page: a Service concept the plugin keeps in one KB (setting status_kb) so that the Atlas view
-# "Deadlines settings" can show the configuration and the last run. Every value is a flat string; a secret
+# The status page: a Service concept the plugin keeps in one KB (setting status_kb) so that the configuration
+# and the last run can be read in the Atlas like any page. Every value is a flat string; a secret
 # appears only masked (its last 4 characters). The page is rewritten only when a value changed, so a sync every
 # few minutes does not make a commit every few minutes.
 load("lib/util.star", "kb_call")

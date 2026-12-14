@@ -1,12 +1,11 @@
 # Atlas views
 
-The plugin adds two pages to the Atlas, in the rail group "Extensions". They are **data only**: the Atlas draws them
+The plugin adds one page to the Atlas, in the rail group "Extensions". It is **data only**: the Atlas draws it
 with its own renderers from the server's public read API, and no plugin code runs in the browser or on the server.
 
 | View | What it shows | Reads |
 |---|---|---|
 | **Deadlines** | The open work of the picked KB ordered by `review_after`, overdue first: due date, how far it is, title, page, status, what it waits on, map. Pages without a date come last. | `GET /api/v1/kbs/{kb}/work` |
-| **Deadlines settings** | The plugin's configuration and last run: state, last send day, last result, destinations (secrets masked), KBs scanned, schedule, options. | `GET /api/v1/kbs/{kb}/concept?id=services/deadlines` |
 
 "Deadlines" lists **open work** (what `work_list` returns), so it can differ from the digest, which counts every page
 with a `review_after` whatever its status.
@@ -53,9 +52,9 @@ location /api/v1/ {
 
 ## The status page
 
-"Deadlines settings" reads the page `services/deadlines`, a `type: Service` concept the plugin keeps in the KB named
-by the setting `status_kb`. Pick that KB in the Atlas to see it; in another KB the view reports the page as not
-found.
+The plugin keeps the page `services/deadlines`, a `type: Service` concept, in the KB named by the setting
+`status_kb`. Open it in the Atlas like any page (search for "Deadlines notifications" in that KB) to see the
+configuration and the last run.
 
 ```yaml
 type: Service

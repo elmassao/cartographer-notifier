@@ -14,7 +14,7 @@ lib/secrets.star           secrets from the environment or secrets.env, and thei
 lib/status.star            the status page services/deadlines
 lib/selftest.star          offline checks (no KB, no network, no file)
 lib/util.star              small helpers
-views/                     the two Atlas views (data only)
+views/                     the Atlas view (data only)
 scheduling/kubernetes/     a CronJob for clusters, when sync is not the driver
 docs/                      this documentation
 ```

@@ -5,7 +5,7 @@ A [Cartographer](https://github.com/BeppeTemp/cartographer) plugin that **tells 
 Cartographer pages carry their due date in `review_after`, often beside a `waiting_on`. Cartographer shows those
 dates (the `stale_claim` lint, the Work board of the Atlas), but nothing pushes them to you: if nobody looks, they
 pass unnoticed. This plugin sends a **daily digest** of the pages whose `review_after` is **today or past** (and, if
-you want, the next few days) to **Telegram, ntfy.sh, Discord, Slack or Pushover**, and adds two pages to the Atlas.
+you want, the next few days) to **Telegram, ntfy.sh, Discord, Slack or Pushover**, and adds a page to the Atlas.
 
 The plugin's name inside Cartographer is `deadlines`: its commands are `cartographer deadlines ...`.
 
@@ -32,8 +32,8 @@ The plugin's name inside Cartographer is `deadlines`: its commands are `cartogra
   retried alone when it fails.
 - **No scheduler to set up**: it runs at the end of every `cartographer sync`, which Cartographer's sync timer runs
   for you on Linux, macOS and Windows.
-- **Atlas views**: "Deadlines", the open work of a KB ordered by due date; "Deadlines settings", the configuration and
-  last run with secrets masked to their last 4 characters.
+- **Atlas view** "Deadlines", the open work of a KB ordered by due date, and a status page `services/deadlines` with
+  the configuration and last run, secrets masked to their last 4 characters.
 - **English or Italian** messages; links from each page to the Atlas.
 - **Narrow permissions**: five fixed hosts, six named environment variables, one state folder, one secrets file.
   KB text is escaped for every format.
