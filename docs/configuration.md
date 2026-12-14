@@ -16,7 +16,7 @@ Settings never need a new approval and never widen a permission. They live in th
 | Setting | Type | Default | Meaning |
 |---|---|---|---|
 | `kbs` | string | — (required) | KBs to scan, comma separated, e.g. `team-kb,personal-kb`. Each must be a KB the client is connected to. |
-| `channels` | string | — | Where to send, comma separated: `telegram`, `ntfy`, `discord`, `slack`, `pushover`. Empty sends nothing; `check` still prints the digest. |
+| `channels` | string | — | Where to send, comma separated: `telegram`, `ntfy`, `discord`, `slack`, `pushover`, `teams`. Empty sends nothing; `check` still prints the digest. |
 | `send_at` | string | `09:00` | Local `HH:MM` after which the daily digest goes out, once per day. Empty sends on every `check` run and never from sync. |
 | `timezone` | string | `UTC` | IANA zone for `send_at` and for what counts as "today", e.g. `Europe/Rome`. |
 | `language` | string | `en` | Language of the messages: `en` or `it`. |
@@ -53,6 +53,7 @@ the plugin usually runs from `cartographer sync` started by the sync timer, whos
 | `DEADLINES_SLACK_WEBHOOK` | slack | Incoming webhook URL (`https://hooks.slack.com/...`) |
 | `DEADLINES_PUSHOVER_TOKEN` | pushover | Application token |
 | `DEADLINES_PUSHOVER_USER` | pushover | User or group key |
+| `DEADLINES_TEAMS_WEBHOOK` | teams | Workflows webhook URL (`https://...environment.api.powerplatform.com/...`) |
 
 The plugin can read no other variable and no other file: both lists are fixed by the approved manifest.
 
@@ -109,6 +110,27 @@ Create an application at pushover.net; its token goes in `DEADLINES_PUSHOVER_TOK
 `DEADLINES_PUSHOVER_USER`.
 
 Format: HTML, one message of at most 1024 characters: the lines that fit are sent whole, the rest is left out.
+
+### Microsoft Teams
+
+Teams takes the digest from a **Workflows** webhook. The old "Incoming Webhook" connector (URLs on
+`*.webhook.office.com`) was retired by Microsoft in 2026 and is refused.
+
+1. In Teams, open the channel → **⋯** → **Workflows**, and pick the template **Send webhook alerts to a channel**
+   (in the Workflows app: *Post to a channel when a webhook request is received*).
+2. Name it, keep the team and channel, **Next**, **Add workflow**.
+3. Copy the URL it shows (`https://<id>.environment.api.powerplatform.com:443/powerautomate/automations/direct/...?...&sig=...`).
+   The `sig` parameter is the secret: whoever has the URL can post to the channel.
+4. Put it in `DEADLINES_TEAMS_WEBHOOK`, add `teams` to `channels`, then `cartographer deadlines test teams`.
+
+The message is posted by the account that created the workflow (shown as "*name* via Workflows"); a shared or
+service account keeps it working if that person leaves. Your tenant may require an admin to allow the Workflows app
+or Power Automate.
+
+Format: an Adaptive Card 1.4, full width: the counts, one section per kind (overdue in red, today in orange, coming
+up in blue), each page title clickable to the Atlas, and an "Open the Atlas" button. KB text goes only into
+`TextRun` elements, which Teams draws as plain text, so a title cannot become Markdown or a link. Up to 40 pages are
+shown; the rest is counted.
 
 ## Several channels
 

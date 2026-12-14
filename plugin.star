@@ -204,7 +204,7 @@ def tool_list(p):
 command("check", cmd_check, "Sends the daily digest of pages whose review_after is today or past to the configured channels, once a day after send_at (sync runs it for you). --dry-run prints it without sending; --force ignores send_at and the daily state", usage = "[--dry-run] [--force]")
 command("status", cmd_status, "Prints the configuration and the last run as the status page shows them (secrets masked); --publish writes the page to status_kb now", usage = "[--publish]")
 command("list", cmd_list, "Prints the pages that are due (today, past, and the next upcoming_days), without sending", usage = "[--json]")
-command("test", cmd_test, "Sends a test message to the named channels, or to every configured one", usage = "[telegram|ntfy|discord|slack|pushover ...]")
+command("test", cmd_test, "Sends a test message to the named channels, or to every configured one", usage = "[telegram|ntfy|discord|slack|pushover|teams ...]")
 command("selftest", cmd_selftest, "Runs the plugin's own checks (dates, rendering, scheduling), offline")
 tool("list", tool_list, "Pages of the configured KBs whose review_after is today or past (and within upcoming_days): kb, id, title, status, waiting_on, day, delta in days (negative = overdue). Read-only; sends nothing.",
      params = {"type": "object", "properties": {}}, writes = False)

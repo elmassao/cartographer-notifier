@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- New channel `teams`: Microsoft Teams through a Workflows webhook (`DEADLINES_TEAMS_WEBHOOK`), the digest drawn as an
+  Adaptive Card with clickable titles and an "Open the Atlas" button.
+- Permission change: host `*.environment.api.powerplatform.com` and variable `DEADLINES_TEAMS_WEBHOOK`.
+
 ## 0.2.1
 
 - Removed the Atlas view "Deadlines settings": the status page `services/deadlines` is still written and is read

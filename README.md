@@ -5,7 +5,7 @@ A [Cartographer](https://github.com/BeppeTemp/cartographer) plugin that **tells 
 Cartographer pages carry their due date in `review_after`, often beside a `waiting_on`. Cartographer shows those
 dates (the `stale_claim` lint, the Work board of the Atlas), but nothing pushes them to you: if nobody looks, they
 pass unnoticed. This plugin sends a **daily digest** of the pages whose `review_after` is **today or past** (and, if
-you want, the next few days) to **Telegram, ntfy.sh, Discord, Slack or Pushover**, and adds a page to the Atlas.
+you want, the next few days) to **Telegram, ntfy.sh, Discord, Slack, Pushover or Microsoft Teams**, and adds a page to the Atlas.
 
 The plugin's name inside Cartographer is `deadlines`: its commands are `cartographer deadlines ...`.
 
@@ -28,14 +28,15 @@ The plugin's name inside Cartographer is `deadlines`: its commands are `cartogra
 ## Features
 
 - **Daily digest**, once per day after a local time you choose, repeated every day while a page stays overdue.
-- **Five channels**: Telegram (HTML, forum topics), ntfy.sh, Discord, Slack, Pushover; several at once, each
+- **Six channels**: Telegram (HTML, forum topics), ntfy.sh, Discord, Slack, Pushover, Microsoft Teams (Adaptive
+  Card through a Workflows webhook); several at once, each
   retried alone when it fails.
 - **No scheduler to set up**: it runs at the end of every `cartographer sync`, which Cartographer's sync timer runs
   for you on Linux, macOS and Windows.
 - **Atlas view** "Deadlines", the open work of a KB ordered by due date, and a status page `services/deadlines` with
   the configuration and last run, secrets masked to their last 4 characters.
 - **English or Italian** messages; links from each page to the Atlas.
-- **Narrow permissions**: five fixed hosts, six named environment variables, one state folder, one secrets file.
+- **Narrow permissions**: six fixed hosts (one a wildcard for Teams environments), seven named environment variables, one state folder, one secrets file.
   KB text is escaped for every format.
 
 ## Quick start
@@ -91,8 +92,8 @@ MCP tool `deadlines_list` (read-only): an agent can ask what is due.
 | Permission | Why |
 |---|---|
 | KB **write** | Reads the KBs in `kbs` with `concept_list`; writes only its status page `services/deadlines`, and only when `status_kb` is set. Cartographer has no narrower grant than read/write: see [the security model](docs/how-it-works.md#security-model). |
-| Network: `api.telegram.org`, `ntfy.sh`, `discord.com`, `hooks.slack.com`, `api.pushover.net` | The channels. A self-hosted ntfy, Gotify or another webhook is not reachable: hosts are fixed at approval. |
-| Environment: `DEADLINES_TELEGRAM_TOKEN`, `DEADLINES_NTFY_TOKEN`, `DEADLINES_DISCORD_WEBHOOK`, `DEADLINES_SLACK_WEBHOOK`, `DEADLINES_PUSHOVER_TOKEN`, `DEADLINES_PUSHOVER_USER` | The secrets. |
+| Network: `api.telegram.org`, `ntfy.sh`, `discord.com`, `hooks.slack.com`, `api.pushover.net`, `*.environment.api.powerplatform.com` (Teams Workflows) | The channels. A self-hosted ntfy, Gotify or another webhook is not reachable: hosts are fixed at approval. |
+| Environment: `DEADLINES_TELEGRAM_TOKEN`, `DEADLINES_NTFY_TOKEN`, `DEADLINES_DISCORD_WEBHOOK`, `DEADLINES_SLACK_WEBHOOK`, `DEADLINES_PUSHOVER_TOKEN`, `DEADLINES_PUSHOVER_USER`, `DEADLINES_TEAMS_WEBHOOK` | The secrets. |
 | Files: `~/.local/state/kb-deadlines/**` (read, write), `~/.config/kb-deadlines/secrets.env` (read) | The daily state; the secrets when they are not in the environment. |
 | Event `sync.after` | Runs the check at the end of each sync (`run_on_sync=false` turns it off). |
 

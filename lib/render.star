@@ -1,5 +1,5 @@
 # The digest, in English or Italian, in the formats the channels draw: plain text, Telegram/Pushover HTML,
-# Discord/ntfy Markdown and Slack mrkdwn. KB text is untrusted: it is flattened to one line, clipped and escaped
+# Discord/ntfy Markdown, Slack mrkdwn and a Teams Adaptive Card. KB text is untrusted: it is flattened to one line, clipped and escaped
 # for the format it goes into, so a title can never become markup, a mention or a link of its own.
 load("lib/util.star", "clip", "one_line", "pct")
 load("lib/dates.star", "days_between")
@@ -229,6 +229,95 @@ def _format(style, items, t, atlas_url, today, lang):
         lines.append("🗺 " + _link(style, t["open_atlas"], atlas_url))
     return {"title": title, "lines": lines}
 
+# ---- Teams: an Adaptive Card. KB text goes only into TextRun elements of a RichTextBlock, which Teams draws as
+# plain text (a TextBlock would read Markdown), so a title needs no escaping and cannot become markup or a link.
+
+_CARD_MAX_ITEMS = 40
+_SECTION_COLOR = {"overdue": "Attention", "today": "Warning", "upcoming": "Accent"}
+
+def _runs(*runs):
+    return {"type": "RichTextBlock", "inlines": [r for r in runs if r], "spacing": "None"}
+
+def _run(s, **kw):
+    r = {"type": "TextRun", "text": s}
+    r.update(kw)
+    return r
+
+def _card_item(t, i, atlas_url, many_kbs):
+    title = clip(one_line(i["title"]) or i["id"], 160)
+    url = atlas_link(atlas_url, i["kb"], i["id"])
+    head = _run(title, weight = "Bolder")
+    if url.startswith("https://"):
+        head["color"] = "Accent"
+        head["selectAction"] = {"type": "Action.OpenUrl", "url": url}
+    meta = []
+    if i["delta"] != 0:
+        meta.append(date_short(t, i["day"]) + " (" + relative(t, i["delta"]) + ")")
+    if i["status"]:
+        meta.append(_status(t, i["status"]))
+    where = _map(i["id"])
+    if many_kbs:
+        where = i["kb"] + (" › " + where if where else "")
+    if where:
+        meta.append("📁 " + where)
+    out = [_runs(head)]
+    if meta:
+        out.append(_runs(_run(" · ".join(meta), isSubtle = True, size = "Small")))
+    if i["waiting_on"]:
+        out.append(_runs(_run("⏳ " + t["waiting"] + clip(one_line(i["waiting_on"]), 240), isSubtle = True, size = "Small")))
+    return {"type": "Container", "items": out, "spacing": "Small"}
+
+def card(items, lang, atlas_url, today):
+    """The digest as an Adaptive Card 1.4 (the content of a Teams message attachment)."""
+    t = tr(lang)
+    kbs = []
+    for i in items:
+        if i["kb"] not in kbs:
+            kbs.append(i["kb"])
+    many = len(kbs) > 1
+    sub_title = date_long(t, today) + ((" · " + kbs[0]) if (not many and kbs) else "")
+    o, d, u = counts(items)
+    summary = []
+    if o:
+        summary.append("🔴 " + _n(t, "overdue", o))
+    if d:
+        summary.append("🟠 " + _n(t, "today", d))
+    if u:
+        summary.append("🔵 " + _n(t, "upcoming", u))
+    body = [
+        _runs(_run("📅 " + t["title"], size = "Large", weight = "Bolder")),
+        _runs(_run(sub_title, isSubtle = True)),
+        {"type": "RichTextBlock", "inlines": [_run(" · ".join(summary) if summary else t["nothing"], weight = "Bolder")], "spacing": "Medium"},
+    ]
+    shown = 0
+    for key, icon in _SECTIONS:
+        sel = [i for i in items if _section(i["delta"]) == key]
+        if not sel:
+            continue
+        sec = [_runs(_run(icon + " " + t["sec_" + key], weight = "Bolder", color = _SECTION_COLOR[key]))]
+        for i in sel:
+            if shown >= _CARD_MAX_ITEMS:
+                break
+            sec.append(_card_item(t, i, atlas_url, many))
+            shown += 1
+        body.append({"type": "Container", "items": sec, "separator": True, "spacing": "Medium"})
+    if shown < len(items):
+        body.append(_runs(_run("… +%d" % (len(items) - shown), isSubtle = True)))
+    c = {"$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+         "msteams": {"width": "Full"}, "body": body}
+    if atlas_url.startswith("https://") and items:
+        c["actions"] = [{"type": "Action.OpenUrl", "title": "🗺 " + t["open_atlas"], "url": atlas_url}]
+    return c
+
+def text_card(title, lines):
+    """A plain message (a test) as an Adaptive Card: every line a TextRun."""
+    body = [_runs(_run(title, weight = "Bolder"))]
+    for line in lines:
+        if line:
+            body.append(_runs(_run(line)))
+    return {"$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.4",
+            "msteams": {"width": "Full"}, "body": body}
+
 def render(items, lang, atlas_url, today):
     """{"title", "lines"} in plain text, plus "styles": the same digest per format, and "headline" for a
     notification title. Each line stays whole when a channel splits a long digest."""
@@ -236,6 +325,7 @@ def render(items, lang, atlas_url, today):
     msg = _format("plain", items, t, atlas_url, today, lang)
     msg["headline"] = headline(items, lang)
     msg["styles"] = {s: _format(s, items, t, atlas_url, today, lang) for s in STYLES if s != "plain"}
+    msg["card"] = card(items, lang, atlas_url, today)
     return msg
 
 def styled(msg, style):

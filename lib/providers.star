@@ -3,8 +3,9 @@
 # is longer than the channel accepts, on line boundaries.
 load("lib/util.star", "clip", "clip_bytes", "cplen", "form")
 load("lib/secrets.star", "secret")
+load("lib/render.star", "text_card")
 
-CHANNELS = ["telegram", "ntfy", "discord", "slack", "pushover"]
+CHANNELS = ["telegram", "ntfy", "discord", "slack", "pushover", "teams"]
 
 def _field(r, k):
     if type(r) == "dict":
@@ -168,12 +169,48 @@ def send_pushover(cfg, msg):
         return "HTTP %d: %s" % (st, _detail(body))
     return ""
 
+# ---- Microsoft Teams: a Workflows webhook ("Send webhook alerts to a channel"), the digest as an Adaptive Card.
+# Connector-based incoming webhooks (outlook.office.com / *.webhook.office.com) were retired by Microsoft in 2026;
+# Workflows URLs live under *.environment.api.powerplatform.com and carry their own signature (sig=...).
+
+TEAMS_HOST_SUFFIX = ".environment.api.powerplatform.com"
+
+def teams_url(url):
+    """The webhook URL without the explicit :443, or "" when it is not a Workflows URL."""
+    if not url.startswith("https://"):
+        return ""
+    rest = url[len("https://"):]
+    slash = rest.find("/")
+    if slash <= 0:
+        return ""
+    host = rest[:slash]
+    if host.endswith(":443"):
+        host = host[:-4]
+    if not host.endswith(TEAMS_HOST_SUFFIX) or ":" in host or "@" in host:
+        return ""
+    return "https://" + host + rest[slash:]
+
+def send_teams(cfg, msg):
+    raw = _secret("DEADLINES_TEAMS_WEBHOOK")
+    if not raw:
+        return "DEADLINES_TEAMS_WEBHOOK is not set (environment or ~/.config/kb-deadlines/secrets.env)"
+    url = teams_url(raw)
+    if not url:
+        return "DEADLINES_TEAMS_WEBHOOK must be a Teams Workflows URL (https://...environment.api.powerplatform.com/...)"
+    content = msg.get("card") or text_card(msg["title"], msg["lines"])
+    payload = {"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "contentUrl": None, "content": content}]}
+    st, body = _request("POST", url, {"Content-Type": "application/json"}, json.encode(payload))
+    if st not in [200, 202]:
+        return "HTTP %d: %s" % (st, _detail(body))
+    return ""
+
 _SEND = {
     "telegram": send_telegram,
     "ntfy": send_ntfy,
     "discord": send_discord,
     "slack": send_slack,
     "pushover": send_pushover,
+    "teams": send_teams,
 }
 
 def send(channel, cfg, msg):

@@ -78,7 +78,7 @@ name is shown before the map. Each channel gets its own format: see [configurati
 ## Security model
 
 - **What it may do is fixed at approval.** The manifest lists the hosts (`api.telegram.org`, `ntfy.sh`,
-  `discord.com`, `hooks.slack.com`, `api.pushover.net`), the environment variables, the files
+  `discord.com`, `hooks.slack.com`, `api.pushover.net`, `*.environment.api.powerplatform.com`), the environment variables, the files
   (`~/.local/state/kb-deadlines/**` read/write, `~/.config/kb-deadlines/secrets.env` read) and the KB access.
   Cartographer refuses anything else at the call, and a new version runs only after a new approval.
 - **KB write** is needed only for the status page. Cartographer's KB permission is read or write as a whole, so
@@ -88,5 +88,7 @@ name is shown before the map. Each channel gets its own format: see [configurati
   network failure with the host only, never the URL (which carries the Telegram token); the status page shows the
   last 4 characters at most.
 - **KB text is untrusted.** Titles and `waiting_on` are flattened to one line, clipped, and escaped for each format;
-  Discord gets `allowed_mentions: []` and no embeds, Slack no link unfurling.
+  Discord gets `allowed_mentions: []` and no embeds, Slack no link unfurling, Teams gets KB text only as
+  plain `TextRun`s of an Adaptive Card. The Teams host is a wildcard because every Power Platform environment has
+  its own; the script also checks that the webhook URL is `https://` on that suffix before sending.
 - The plugin runs no process: Cartographer's script runtime has no process execution at all.

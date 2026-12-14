@@ -3,7 +3,7 @@ load("lib/util.star", "csv", "clip", "clip_bytes", "one_line", "pct", "form", "n
 load("lib/dates.star", "utc_day", "days_between", "parse_hhmm")
 load("lib/collect.star", "select")
 load("lib/render.star", "render", "headline", "atlas_link", "date_long", "relative", "tr")
-load("lib/providers.star", "chunks", "fit_lines")
+load("lib/providers.star", "chunks", "fit_lines", "teams_url")
 load("lib/schedule.star", "pending_channels", "due")
 load("lib/secrets.star", "parse_env", "mask")
 load("lib/status.star", "page_fields")
@@ -80,6 +80,21 @@ def run():
     _eq(errs, "md escaped", m["styles"]["md"]["lines"][3], "▸ [\\<b\\>a\\</b\\> & \\[x\\]\\(y\\) \\*z\\* \\<\\!channel\\>](<https://a.example/ui/?kb=k&concept=m/x>)")
     _eq(errs, "slack escaped", m["styles"]["slack"]["lines"][3], "▸ <https://a.example/ui/?kb=k&concept=m/x|&lt;b&gt;a&lt;/b&gt; &amp; [x](y) *z* &lt;!channel&gt;>")
     _eq(errs, "fit lines", fit_lines(["aaa", "bbb", "ccc"], 7), "aaa\nbbb")
+
+    # Teams: KB text only in TextRun (never parsed as Markdown), title linked through selectAction
+    c = m["card"]
+    _eq(errs, "card type", (c["type"], c["version"]), ("AdaptiveCard", "1.4"))
+    sec = c["body"][3]["items"]
+    head = sec[1]["items"][0]["inlines"][0]
+    _eq(errs, "card title raw", (head["type"], head["text"]), ("TextRun", "<b>a</b> & [x](y) *z* <!channel>"))
+    _eq(errs, "card link", head["selectAction"]["url"], "https://a.example/ui/?kb=k&concept=m/x")
+    _eq(errs, "card no TextBlock", "\"TextBlock\"" in json.encode(c), False)
+    _eq(errs, "card atlas action", c["actions"][0]["url"], "https://a.example/ui/")
+    many = [{"kb": "k", "id": "m/%d" % n, "title": "t", "status": "", "waiting_on": "", "day": "2026-12-01", "delta": -1} for n in range(45)]
+    cm = render(many, "en", "", "2026-12-11")["card"]
+    _eq(errs, "card capped", (len(cm["body"][3]["items"]), cm["body"][-1]["inlines"][0]["text"]), (41, "… +5"))
+    _eq(errs, "teams url ok", teams_url("https://abc.d1.environment.api.powerplatform.com:443/powerautomate/x?sig=s"), "https://abc.d1.environment.api.powerplatform.com/powerautomate/x?sig=s")
+    _eq(errs, "teams url bad", [teams_url(u) for u in ["http://a.environment.api.powerplatform.com/x", "https://evil.example/x.environment.api.powerplatform.com/", "https://a.environment.api.powerplatform.com.evil.example/x", "https://u@a.environment.api.powerplatform.com/x", "https://x.webhook.office.com/a"]], ["", "", "", "", ""])
 
     # splitting
     big = {"title": "T", "lines": ["x" * 50 for _ in range(10)]}

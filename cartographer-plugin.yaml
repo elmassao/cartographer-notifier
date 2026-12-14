@@ -1,8 +1,8 @@
 schema: 2
 name: deadlines
-version: 0.2.1
+version: 0.3.0
 display_name: Deadlines
-description: Daily digest of the pages whose review_after date is today or past, sent to Telegram, ntfy.sh, Discord, Slack or Pushover from each cartographer sync. Reads the KBs; writes only its own status page (services/deadlines) when status_kb is set.
+description: Daily digest of the pages whose review_after date is today or past, sent to Telegram, ntfy.sh, Discord, Slack, Pushover or Microsoft Teams from each cartographer sync. Reads the KBs; writes only its own status page (services/deadlines) when status_kb is set.
 cartographer: ">=0.30.0"
 components:
   client:
@@ -16,6 +16,7 @@ components:
         - discord.com
         - hooks.slack.com
         - api.pushover.net
+        - "*.environment.api.powerplatform.com"
       env:
         - DEADLINES_TELEGRAM_TOKEN
         - DEADLINES_NTFY_TOKEN
@@ -23,6 +24,7 @@ components:
         - DEADLINES_SLACK_WEBHOOK
         - DEADLINES_PUSHOVER_TOKEN
         - DEADLINES_PUSHOVER_USER
+        - DEADLINES_TEAMS_WEBHOOK
       files:
         read:
           - "{home}/.local/state/kb-deadlines/**"
@@ -40,7 +42,7 @@ settings:
   channels:
     type: string
     default: ""
-    description: Channels to notify, comma separated, among telegram, ntfy, discord, slack, pushover. Empty sends nothing (check still prints).
+    description: Channels to notify, comma separated, among telegram, ntfy, discord, slack, pushover, teams. Empty sends nothing (check still prints).
   telegram_chat_id:
     type: string
     default: ""

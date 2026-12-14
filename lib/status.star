@@ -19,6 +19,7 @@ _NEEDS = {
     "discord": ["DEADLINES_DISCORD_WEBHOOK"],
     "slack": ["DEADLINES_SLACK_WEBHOOK"],
     "pushover": ["DEADLINES_PUSHOVER_TOKEN", "DEADLINES_PUSHOVER_USER"],
+    "teams": ["DEADLINES_TEAMS_WEBHOOK"],
 }
 
 def secrets_info(channels):
@@ -53,6 +54,8 @@ def _dest(ch, cfg, info):
     elif ch == "pushover":
         parts.append(_s(info, "DEADLINES_PUSHOVER_TOKEN", "token"))
         parts.append(_s(info, "DEADLINES_PUSHOVER_USER", "user"))
+    elif ch == "teams":
+        parts.append(_s(info, "DEADLINES_TEAMS_WEBHOOK", "webhook"))
     return ch + ": " + ", ".join([p for p in parts if p])
 
 def page_fields(cfg, state, info):
