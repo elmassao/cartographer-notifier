@@ -33,8 +33,8 @@ The plugin's name inside Cartographer is `deadlines`: its commands are `cartogra
   retried alone when it fails.
 - **No scheduler to set up**: it runs at the end of every `cartographer sync`, which Cartographer's sync timer runs
   for you on Linux, macOS and Windows.
-- **Atlas view** "Deadlines", the open work of a KB ordered by due date, and a status page `services/deadlines` with
-  the configuration and last run, secrets masked to their last 4 characters.
+- **Atlas page** (Cartographer 0.33+): the deadlines of the open KB with a window to pick, and the notification
+  settings and last send, secrets masked to their last 4 characters; sandboxed, read-only.
 - **English or Italian** messages; links from each page to the Atlas.
 - **Narrow permissions**: six fixed hosts (one a wildcard for Teams environments), seven named environment variables, one state folder, one secrets file.
   KB text is escaped for every format.
@@ -84,7 +84,7 @@ MCP tool `deadlines_list` (read-only): an agent can ask what is due.
 
 - [Configuration](docs/configuration.md): every setting, secrets, and how to set up each channel.
 - [How it works](docs/how-it-works.md): what counts as a deadline, when it runs, the digest, the security model.
-- [Atlas views](docs/atlas.md): server setup, reverse proxy, the status page.
+- [Atlas page](docs/atlas.md): what it shows, server setup, reverse proxy, the status page.
 - [Development](docs/development.md): layout, work loop, adding a channel or a language, releasing.
 
 ## What you approve
@@ -96,6 +96,8 @@ MCP tool `deadlines_list` (read-only): an agent can ask what is due.
 | Environment: `DEADLINES_TELEGRAM_TOKEN`, `DEADLINES_NTFY_TOKEN`, `DEADLINES_DISCORD_WEBHOOK`, `DEADLINES_SLACK_WEBHOOK`, `DEADLINES_PUSHOVER_TOKEN`, `DEADLINES_PUSHOVER_USER`, `DEADLINES_TEAMS_WEBHOOK` | The secrets. |
 | Files: `~/.local/state/kb-deadlines/**` (read, write), `~/.config/kb-deadlines/secrets.env` (read) | The daily state; the secrets when they are not in the environment. |
 | Event `sync.after` | Runs the check at the end of each sync (`run_on_sync=false` turns it off). |
+| Server side: `kb: read`, tools `due` and `status` (`atlas=True`) | Pinned on the server only: the read-only tools the Atlas page calls, on the KBs of the pin. |
+| Atlas page `page/` | Pinned with `atlas_page: true`: HTML and JavaScript the Atlas runs sandboxed, with no network of its own. |
 
 ## License
 

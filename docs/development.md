@@ -3,7 +3,7 @@
 ## Layout
 
 ```
-cartographer-plugin.yaml   manifest: client side (scripts) and atlas side (views), permissions, settings
+cartographer-plugin.yaml   manifest: client side (scripts), server side (server.star) and atlas side (page), permissions, settings
 plugin.star                registrations: commands, the deadlines_list tool, the sync.after handler
 lib/collect.star           reads the KBs (concept_list, map by map past 1,000 pages) and selects what is due
 lib/dates.star             review_after as Cartographer reads it, days between dates, HH:MM, time zones
@@ -14,7 +14,8 @@ lib/secrets.star           secrets from the environment or secrets.env, and thei
 lib/status.star            the status page services/deadlines
 lib/selftest.star          offline checks (no KB, no network, no file)
 lib/util.star              small helpers
-views/                     the Atlas view (data only)
+server.star                the read-only tools of the Atlas page (due, status), run by the server; no load()
+page/                      the Atlas page: index.html, app.js, style.css (sandboxed, classic scripts)
 scheduling/kubernetes/     a CronJob for clusters, when sync is not the driver
 docs/                      this documentation
 ```
@@ -64,6 +65,6 @@ in `lib/status.star`.
 1. Bump `version` in the manifest and add a `CHANGELOG.md` entry.
 2. `cartographer plugin validate .` and `cartographer deadlines selftest` clean.
 3. Commit, tag `vX.Y.Z`, push the tag.
-4. Users update with `cartographer plugin update deadlines`, read the diff and approve; servers re-vendor the atlas
-   side (`cartographer plugin vendor <url>@vX.Y.Z --to <plugins_dir> --side atlas`) and pin the new digest, only when
-   the views changed.
+4. Users update with `cartographer plugin update deadlines`, read the diff and approve; servers re-vendor the tree
+   (`cartographer plugin vendor <url>@vX.Y.Z --to <plugins_dir>`) and pin the new digest when `server.star` or
+   `page/` changed.

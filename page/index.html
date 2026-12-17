@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deadlines</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1 id="h-title">Deadlines</h1>
+      <p class="sub" id="sub">Connecting to the Atlas…</p>
+    </div>
+    <div class="controls">
+      <label><span id="l-window">Show</span>
+        <select id="window">
+          <option value="0">today and overdue</option>
+          <option value="7" selected>next 7 days</option>
+          <option value="14">next 14 days</option>
+          <option value="30">next 30 days</option>
+          <option value="90">next 90 days</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="hide-done" checked> <span id="l-hide">hide done</span></label>
+      <button id="refresh" type="button">↻</button>
+    </div>
+  </header>
+
+  <section class="chips" id="chips" aria-live="polite"></section>
+  <p class="error" id="error" hidden></p>
+
+  <main id="sections"></main>
+  <p class="muted" id="later"></p>
+
+  <section class="card" id="notify">
+    <h2 id="h-notify">Notifications</h2>
+    <dl id="notify-body"><dd class="muted wide">…</dd></dl>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

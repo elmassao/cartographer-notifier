@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- Needs Cartographer 0.33 or later.
+- The plugin's own Atlas page replaces the "Deadlines" table view: the deadlines of the open KB (overdue, today,
+  coming up, with a window of 0 to 90 days and "hide done") and the notification settings and last send from the
+  status page. It runs sandboxed and reads through two read-only server tools, `due` and `status`
+  (`server.star`, `atlas=True`).
+- Permission change: a server side (`kb: read`) and an Atlas page; the pin needs `kbs` and `atlas_page: true`.
+
 ## 0.3.0
 
 - New channel `teams`: Microsoft Teams through a Workflows webhook (`DEADLINES_TEAMS_WEBHOOK`), the digest drawn as an
